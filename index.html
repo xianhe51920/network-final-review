@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>计算机网络背题</title>
+<style>
+:root{--bg:#e6e8ea;--card:#fff;--ink:#111;--sub:#555;--line:#c9c9c9;--rule:#111;--ans:#c4161c;--blue:#1b4f8a;--hl:#fff3a8;--warn:#7a4300;--warnbg:#fff4dc;--on:#fff;--barbg:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#1d352c;--card:#1d352c;--ink:#f3f5ee;--sub:#b7cabd;--line:#4b6a5c;--rule:#dfe8df;--ans:#ffd66b;--blue:#a9d8f5;--hl:#5d5a26;--warn:#ffd9a0;--warnbg:#4a3b1e;--on:#1d352c;--barbg:#182c25;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--barbg);border-bottom:3px double var(--rule)}
+[data-theme=dark] header{border-bottom:6px solid #8b5e3c}
+.in{max-width:820px;margin:0 auto;padding:4px 12px 8px}
+.row{display:flex;gap:6px;align-items:center}
+#tabs{overflow-x:auto;gap:2px;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;padding:6px 6px;min-height:44px;border-bottom:3px solid transparent}
+.tab[aria-pressed=true]{font-weight:700;border-color:var(--ans)}
+.tool{border:1px solid var(--rule);background:transparent;padding:3px 9px;min-height:40px;font-size:14px;white-space:nowrap}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#left{margin-left:auto;color:var(--ans);font-weight:700;font-size:15px;white-space:nowrap}
+main{max-width:820px;margin:0 auto;padding:18px 16px 90px;background:var(--card);min-height:90vh}
+h1{font:700 23px/1.4 "SimSun","Songti SC","Noto Serif SC",serif;text-align:center;margin:0 0 4px}
+h2{font-size:19px;margin:30px 0 6px}
+.lead{color:var(--sub);margin:0 0 10px;font-size:15px;text-align:center;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.card{padding:14px 0;border-bottom:1px dotted var(--line)}
+.q{font-weight:600}
+.opts{margin:6px 0 0}
+.opt{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 8px;min-height:44px}
+.two{display:flex;gap:10px}.two .opt{border:1px solid var(--line);text-align:center}
+.right{color:var(--ans);font-weight:700}.right::after{content:"　✓"}
+.wrong{color:var(--sub);text-decoration:line-through}.wrong::after{content:"　✗";color:var(--ans)}
+.tip{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--ans);font-size:16px}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+.mark,.peek{border:0;background:none;min-height:44px;padding:4px 0;font-size:15px;color:var(--sub)}
+.peek{color:var(--blue)}.done .mark{color:var(--ans);font-weight:700}
+.done .q{opacity:.65}
+b{color:var(--ans)}
+.film .card:not(.open) .ans,.film .card.open .peek,body:not(.film) .peek{display:none}
+.film .card:not(.open) .mark{visibility:hidden}
+ol,ul{margin:6px 0;padding-left:1.4em}li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;text-align:left;vertical-align:top}
+pre{margin:8px 0;padding:10px;background:var(--hl);font:15px/1.6 Consolas,Menlo,monospace;overflow-x:auto}
+[data-theme=dark] pre b{color:#ffe9a8}
+.warn{background:var(--warnbg);color:var(--warn);padding:8px 12px;font-size:15.5px;margin:8px 0}
+.empty{text-align:center;color:var(--ans);padding:50px 0;font-size:20px}
+@media(min-width:760px){main{padding:26px 48px 90px;margin-top:16px}}
+</style>
+<script>try{var t=localStorage.getItem("net-theme"),h=new Date().getHours();if(t?t=="dark":(h>=20||h<7||matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+</head>
+<body>
+<header><div class="in"><nav class="row" id="tabs" aria-label="复习内容"></nav>
+<div class="row"><button class="tool" id="film">遮住答案</button><button class="tool" id="only">只看没记住</button><button class="tool" id="theme">亮/暗</button><span id="left"></span></div></div></header>
+<main id="main"></main>
+<script>
+const CH=`子网掩码 255.255.255.192 对应的主机位数是|2 位|6 位|26 位|62 位|B|192 = 1100 0000，有 6 个 0，所以主机位是 6 位。
+子网掩码 255.255.255.224 对应的主机位数是|3 位|5 位|27 位|29 位|B|224 = 1110 0000，有 5 个 0。数 0 的个数就是主机位数。
+完成域名到 IP 地址解析的是|DNS|DHCP|ARP|FTP|A|DNS：域名 → IP。DHCP 是自动分配 IP，ARP 是 IP → MAC，FTP 是传文件。
+将光的不同频段划分给不同用户实现复用的是|频分复用|时分复用|波分复用|码分复用|C|看到“光”就选波分复用。
+下列 IP 地址中，属于 A 类地址的是|192.168.1.1|172.16.1.1|10.0.0.1|224.0.0.1|C|第一段 1～126 是 A 类；192 是 C 类，172 是 B 类，224 是 D 类。
+物理层传输和处理数据的基本单位是|帧|分组|比特|字节|C|物理层比特，链路层帧，网络层分组。
+下列路由协议中，基于链路状态算法的是|RIP|OSPF|BGP|IGRP|B|OSPF = 链路状态；RIP = 距离向量；BGP = 路径向量。
+路由器工作的层次是|物理层|数据链路层|网络层|运输层|C|路由器看 IP，在网络层；交换机看 MAC，在数据链路层。
+传统共享式以太网使用的介质访问控制协议是|CSMA/CA|CSMA/CD|令牌传递|TDMA|B|D = 冲突检测，有线以太网；A = 碰撞避免，无线局域网。
+覆盖一个城市范围的网络是|局域网|城域网|广域网|个域网|B|城市 = 城域网（MAN）。
+物理层接口规范中，规定接口所用接线器形状、尺寸、引脚排列方式的是|机械特性|电气特性|功能特性|过程特性|A|形状尺寸 = 机械；电压范围 = 电气；电压的意义 = 功能；先后顺序 = 过程。
+计算机网络最主要、最核心的功能是|提高数据计算精度|资源共享|实现数据存储|进行设备控制|B|建网就是为了连通和资源共享。
+下列网络攻击中，属于主动攻击的是|窃听|流量分析|篡改|截获|C|动了数据的是主动攻击；窃听、截获、流量分析只是偷看，是被动攻击。
+把时间划分为时隙、各用户轮流占用信道的是|频分复用|时分复用|码分复用|波分复用|B|分时间 = 时分复用。
+TCP 释放连接采用的机制是|三次握手|四次挥手|两次握手|一次确认|B|建立三次握手，释放四次挥手。
+以跳数衡量距离的路由协议是|OSPF|RIP|BGP|IS-IS|B|RIP 数跳数，最多 15 跳，16 表示不可达。
+数据链路层传输和处理数据的基本单位是|比特|帧|分组|报文段|B|链路层 = 帧。
+互联网的两个重要基本特点是连通性和|共享|计算|存储|控制|A|连通性 + 共享。
+面向比特的 HDLC 链路实现透明传输采用的方法是|字节填充|零比特填充|字符填充|首尾定界符|B|面向比特 → 零比特填充：连续 5 个 1 后面补一个 0。
+TCP 建立连接采用的机制是|两次握手|三次握手|四次挥手|一次确认|B|建立三次，释放四次。
+FTP 协议默认使用的端口号是|21|25|80|443|A|FTP 21，SMTP 25，HTTP 80，HTTPS 443。
+路由器转发分组的主要依据是|目的 MAC 地址|目的 IP 地址|源 MAC 地址|源 IP 地址|B|路由器看目的 IP，交换机看目的 MAC。
+关于 TCP 协议特点的描述，正确的是|无连接、不可靠|面向连接、可靠|面向连接、不可靠|无连接、可靠|B|TCP 像打电话：先接通，保证送到。
+ARP 协议工作在 TCP/IP 体系结构的|应用层|网络层（网际层）|数据链路层|物理层|B|按教材，ARP 归在网络层。
+按作用范围划分，覆盖范围最小的是|广域网|城域网|局域网|互联网|C|局域网 < 城域网 < 广域网。
+关于 UDP 协议特点的描述，正确的是|面向连接、可靠|无连接、不可靠|面向连接、不可靠|无连接、可靠|B|UDP 像寄明信片：直接发，不保证送到。
+CSMA/CD 协议中“CD”的含义是|载波监听|冲突检测|多点接入|碰撞避免|B|CS 载波监听，MA 多点接入，CD 冲突检测。
+下列 IP 地址中，属于 B 类地址的是|10.1.1.1|172.16.1.1|192.168.1.1|224.0.0.1|B|128～191 是 B 类，172 在里面；192 已经是 C 类。
+面向字节的 PPP 链路实现透明传输采用的方法是|零比特填充|字节填充|首部校验|停止等待|B|面向字节 → 字节填充；面向比特 → 零比特填充。
+采用“存储—转发”方式，通信前无需预先建立端到端连接、各分组独立选路转发的是|电路交换|报文交换|分组交换|频分复用|C|“各分组独立选路”= 分组交换。
+OSI 参考模型的最高层是|会话层|表示层|应用层|网络层|C|从下往上：物、链、网、输、会、示、用。
+根据 IP 地址查询 MAC 地址的协议是|RARP|ARP|ICMP|IGMP|B|ARP：IP → MAC；RARP 反过来。
+规定接口信号电平范围（如 -15V～+15V）的物理层接口特性是|机械特性|电气特性|功能特性|过程特性|B|电压范围 = 电气特性。
+DNS 协议的主要功能是|域名与 IP 地址的转换|动态分配 IP 地址|传输网页|发送电子邮件|A|分配 IP 是 DHCP，网页是 HTTP，发邮件是 SMTP。
+OSI 参考模型自下而上的第三层是|物理层|数据链路层|网络层|运输层|C|1 物理层，2 数据链路层，3 网络层，4 运输层。
+双绞线将两根绝缘导线绞合的主要目的是|减少电磁干扰|提高传输速度|增大传输距离|增强抗拉强度|A|绞在一起能抵消干扰。
+通信前需建立连接、通信期间独占端到端链路资源的是|电路交换|报文交换|分组交换|数据报交换|A|“独占”= 电路交换，像打电话。
+SMTP 协议默认使用的端口号是|21|25|80|443|B|SMTP 发邮件，25。
+下列传输介质中，不受电磁干扰、传输损耗最小的是|双绞线|同轴电缆|光纤|屏蔽双绞线|C|光纤传的是光，不怕电磁干扰。`;
+const JD=`CRC 既能检错也能纠错。|错|CRC 只能检错。发现出错就丢掉这个帧。
+路由器根据 MAC 地址转发分组。|错|路由器根据目的 IP 地址；交换机才看 MAC。
+因特网是全球最大的互连网。|对|因特网（Internet）是全球最大的、开放的互连网络。
+光纤不受电磁干扰，传输损耗小。|对|传的是光信号。
+数据链路层帧的首部和尾部用于帧定界。|对|首尾标记一帧从哪开始、到哪结束。
+HTTP 协议默认使用的端口号是 80。|对|HTTP 80，HTTPS 443。
+以太网规定最小帧长是为了保证发送方能够检测到可能发生的冲突。|对|帧太短，冲突信号还没传回来就发完了。最短 64 字节。
+IPv6 地址长度为 128 位。|对|IPv4 32 位，IPv6 128 位，MAC 48 位。
+DNS 的作用是将域名解析为 IP 地址。|对|域名 → IP。
+电路交换在通信期间独占端到端的通信资源。|对|像打电话，不说话也占着线路。
+TCP 是面向字节流的运输层协议。|对|TCP 面向字节流，UDP 面向报文。
+因特网的核心协议族是 TCP/IP 协议族。|对|问“协议族”答 TCP/IP，问核心部分的“技术”答分组交换。
+交换机工作在网络层，能够隔离广播域。|错|交换机在数据链路层，只隔离冲突域；路由器才隔离广播域。
+CSMA/CD 中的“争用期”是信号在最远两个端点之间往返传播的时间。|对|关键词是“往返”，也就是 2τ。
+分组交换中，同一报文的各分组必须沿同一固定路径传输。|错|各分组独立选路，可以走不同的路。看到“必须”要小心。
+双绞线是目前带宽最宽、抗干扰能力最强的一类传输介质。|错|应该是光纤。
+UDP 提供面向连接、可靠的数据传输服务。|错|这是 TCP。UDP 无连接、不可靠。
+IPv4 地址长度为 32 位。|对|4 段，每段 8 位。`;
+const FL=`TCP 拥塞控制的四种算法是慢开始、拥塞避免、（　）和快恢复。|快重传|一慢、一避、两快：先重传，再恢复。
+网络层为（　）之间提供逻辑通信，运输层为进程之间提供端到端的逻辑通信。|主机|网络层送到楼（主机），运输层送到房间（进程）。
+数据链路层传输和处理数据的基本单位是（　）。|帧|比特 → 帧 → 分组 → 报文段 → 报文。不要写“字节”。
+互联网的两个重要基本特点是连通性和（　）。|共享|指资源共享。
+OSPF 路由协议基于（　）算法。|链路状态|OSPF 看整张地图 = 链路状态。
+数据链路层的三个基本问题是封装成帧、透明传输和（　）。|差错检测|寄快递：包好、别认错结尾、查有没有坏。
+物理层传输的基本单位是（　）。|比特|也写作 bit。
+路由协议 RIP 基于（　）算法，OSPF 基于链路状态算法。|距离向量|RIP 数跳数 = 距离向量。
+互联网的核心部分采用（　）技术。|分组交换|问“技术”答分组交换。
+B 类 IP 地址最大可指派的网络数为（　）个。|16383 或 16384|不同版本教材写法不一样：2^14-1 = 16383（128.0 不指派），2^14 = 16384。以老师课件为准。
+TCP 通过（　）机制实现流量控制。|滑动窗口|对方的窗口开多大，就发多少。
+A 类 IP 地址最大可指派的网络数为（　）个。|126|2^7-2：去掉 0 和 127。
+IP 地址 127.0.0.1 是（　）地址。|环回|自己发给自己，用来测试本机。
+按作用范围，计算机网络可分为局域网、城域网和（　）。|广域网|局域网 → 城域网 → 广域网。
+WWW 服务使用的应用层协议是（　）。|HTTP|超文本传送协议，端口 80。
+电子邮件发送使用的应用层协议是（　）。|SMTP|发邮件 SMTP；收邮件 POP3、IMAP。
+运输层为（　）之间提供端到端的逻辑通信。|进程|靠端口号找到进程。
+计算机网络按覆盖范围分为局域网、城域网和（　）。|广域网|和第 14 题一样。
+常用的差错检测方法有奇偶校验和（　）。|循环冗余检验（CRC）|写 CRC 也行，最好中文一起写。
+地址 255.255.255.255 是（　）地址。|受限广播|全 1 = 对所有人喊；路由器不转发，只在本网络内。`;
+const SA=[
+["试说明 IP 地址与硬件（MAC）地址的区别。",`<table><tr><th></th><th>IP 地址</th><th>MAC 地址</th></tr><tr><td>层次</td><td><b>网络层</b>及以上</td><td><b>数据链路层</b></td></tr><tr><td>长度</td><td>IPv4 <b>32 位</b></td><td><b>48 位</b></td></tr><tr><td>性质</td><td>逻辑地址，可以改，换网络就变</td><td>物理地址，固化在网卡上</td></tr><tr><td>位置</td><td>在 IP 数据报首部</td><td>在 MAC 帧首部</td></tr><tr><td>传输中</td><td>源、目的 IP <b>不变</b></td><td><b>每经过一个路由器就变</b></td></tr></table>`,"最容易漏最后一条：IP 不变，MAC 逐跳变。"],
+["简述分组交换的基本原理及其优点。",`<p>原理（<b>拆、标、转、拼</b>）：</p><ol><li><b>拆</b>：把长报文分成较短的数据段</li><li><b>标</b>：每段加上首部（含目的地址等），构成分组</li><li><b>转</b>：路由器<b>存储转发</b>，查转发表，每个分组独立选路</li><li><b>拼</b>：到达目的主机后去掉首部，还原成报文</li></ol><p>优点：</p><ul><li><b>高效</b>：不独占线路，逐段占用，利用率高</li><li><b>灵活</b>：每个分组独立选择路由</li><li><b>迅速</b>：不用先建立连接就能发送</li><li><b>可靠</b>：某处故障可以绕路走</li></ul>`,"高效看线路，迅速看连接，别写反。"],
+["简述 TCP 与 UDP 的主要区别。",`<table><tr><th></th><th>TCP</th><th>UDP</th></tr><tr><td>连接</td><td><b>面向连接</b></td><td><b>无连接</b></td></tr><tr><td>可靠性</td><td>可靠交付</td><td>尽最大努力交付，不保证可靠</td></tr><tr><td>数据</td><td>面向<b>字节流</b></td><td>面向<b>报文</b></td></tr><tr><td>控制</td><td>有<b>流量控制、拥塞控制</b></td><td>没有</td></tr><tr><td>对象</td><td>只能一对一</td><td>一对一、一对多、多对多</td></tr><tr><td>首部</td><td>最少 20 字节，开销大</td><td>8 字节，开销小</td></tr><tr><td>例子</td><td>网页、邮件、文件传输</td><td>DNS、实时音视频</td></tr></table>`,"别漏“字节流和报文”“流量控制、拥塞控制”。"],
+["简述 ARP 协议的作用及其基本工作过程。",`<p>作用：在同一个局域网内，由 <b>IP 地址找到对应的 MAC 地址</b>。</p><ol><li>先查本机的 <b>ARP 高速缓存</b>，有就直接用</li><li>没有，就在本局域网<b>广播</b>发送 ARP 请求：“谁的 IP 是这个？”</li><li>IP 对得上的主机<b>单播</b>发回 ARP 响应，告诉自己的 MAC 地址；其他主机不理会</li><li>源主机把这个对应关系写进 <b>ARP 高速缓存</b></li></ol><p>目的主机不在本局域网时，找的是<b>路由器（默认网关）</b>的 MAC 地址。</p>`,"请求是广播，响应是单播。"],
+["简述具有五层协议的网络体系结构各层的主要功能。",`<ol><li><b>物理层</b>：透明地传输<b>比特</b>流</li><li><b>数据链路层</b>：在相邻结点间传送<b>帧</b>；封装成帧、透明传输、差错检测</li><li><b>网络层</b>：为<b>主机</b>之间提供通信服务，负责路由选择和分组转发</li><li><b>运输层</b>：为<b>进程</b>之间提供通用的数据传输服务（TCP、UDP）</li><li><b>应用层</b>：通过应用进程间的交互完成特定的网络应用（HTTP、SMTP、DNS）</li></ol>`,"从下往上：物、链、网、输、用。"],
+["简述 TCP 协议的主要特点。",`<ol><li><b>面向连接</b>：先建立连接，用完释放</li><li>每条连接只有两个端点，<b>一对一</b></li><li>提供<b>可靠交付</b>：无差错、不丢失、不重复、按序到达</li><li><b>全双工</b>通信：双方可以同时收发</li><li><b>面向字节流</b></li></ol>`,"最容易漏全双工和字节流。"],
+["简述分组交换的优缺点。",`<p>优点：<b>高效</b>（不独占线路）、<b>灵活</b>（独立选路）、<b>迅速</b>（不用先建立连接）、<b>可靠</b>（故障可绕路）。</p><p>缺点：</p><ul><li><b>时延</b>：在路由器存储转发时要排队</li><li><b>额外开销</b>：每个分组都带首部</li><li>分组可能<b>失序、丢失或重复</b></li></ul>`,"优点：高、灵、迅、可。缺点：等（时延）、重（首部）、乱（失序丢失）。"],
+["简述 OSI 参考模型七层结构及各层的主要功能。",`<p>从下到上：</p><ol><li><b>物理层</b>：传输比特流</li><li><b>数据链路层</b>：相邻结点间传送帧，差错检测</li><li><b>网络层</b>：提供主机间的通信服务，路由选择和分组转发</li><li><b>运输层</b>：进程之间端到端的通信</li><li><b>会话层</b>：建立、管理和终止会话</li><li><b>表示层</b>：数据格式转换、加密解密、压缩</li><li><b>应用层</b>：为用户的应用程序提供网络服务</li></ol>`,"物、链、网、输、会、示、用。网络层不要写“建立连接”。"]];
+const CAL=[
+["某主机 IP 地址为 172.16.80.130，子网掩码为 255.255.255.192。求（1）地址类别；（2）网络地址；（3）广播地址；（4）最多容纳多少台主机。",`<p>（1）172 在 128～191 之间，是 <b>B 类</b>。</p><p>（2）前三段掩码是 255，照抄。最后一段相与：</p><pre>130   1000 0010
+192   1100 0000
+相与  1000 0000 = <b>128</b></pre><p>网络地址 <b>172.16.80.128</b></p><p>（3）192 有 6 个 0，主机位 6 位，全变成 1：</p><pre>1011 1111 = <b>191</b></pre><p>广播地址 <b>172.16.80.191</b></p><p>（4）2<sup>6</sup> - 2 = <b>62 台</b></p>`,"验算：130 要夹在 128 和 191 中间。"],
+["某主机 IP 地址为 192.168.10.50，子网掩码为 255.255.255.224。求（1）地址类别；（2）网络地址；（3）广播地址；（4）最多容纳多少台主机。",`<p>（1）192 在 192～223 之间，是 <b>C 类</b>。</p><p>（2）最后一段相与：</p><pre>50    0011 0010
+224   1110 0000
+相与  0010 0000 = <b>32</b></pre><p>网络地址 <b>192.168.10.32</b></p><p>（3）224 有 5 个 0，主机位 5 位，全变成 1：</p><pre>0011 1111 = <b>63</b></pre><p>广播地址 <b>192.168.10.63</b></p><p>（4）2<sup>5</sup> - 2 = <b>30 台</b></p>`,"B 类到 191 为止，192 就是 C 类。"],
+["发送长度为 2000 bit 的数据，发送速率 400 bit/s，传播时延 2.5 s。求（1）发送时延；（2）总时延；（3）说明两种时延的区别。",`<p>（1）发送时延 = 数据长度 ÷ 发送速率 = 2000 ÷ 400 = <b>5 s</b></p><p>（2）总时延 = 发送时延 + 传播时延 = 5 + 2.5 = <b>7.5 s</b></p><p>（3）<b>发送时延</b>：把数据全部推上线路的时间，看数据长度和发送速率。<br><b>传播时延</b>：信号在线路上跑的时间，看信道长度和传播速率。</p>`,"先写公式，再代数字。"],
+["发送长度为 1500 bit 的数据，发送速率 500 bit/s，传播时延 3 s。求（1）发送时延；（2）总时延；（3）说明两种时延的区别。",`<p>（1）1500 ÷ 500 = <b>3 s</b></p><p>（2）3 + 3 = <b>6 s</b></p><p>（3）发送时延由<b>数据长度、发送速率</b>决定；传播时延由<b>信道长度、传播速率</b>决定，和数据长度无关。</p>`,"像车队过收费站：全部过站是发送时延，路上开是传播时延。"],
+["（时间不够可跳过）数据 101100，生成多项式 G(x)=x³+1，求 CRC 余数和最终码字。",`<ol><li>除数：x³+0x²+0x+1 → <b>1001</b></li><li>最高次是 3，数据后面补 3 个 0：<b>101100000</b></li><li>用 1001 做模 2 除法，余数 <b>001</b></li><li>码字 = 原数据 + 余数 = <b>101100001</b></li></ol>`,"不会除也要写出除数和补 0 那两步。"],
+["（时间不够可跳过）数据 101101，生成多项式 G(x)=x³+x²+1，求 CRC 余数和最终码字。",`<ol><li>除数：x³+x²+0x+1 → <b>1101</b></li><li>补 3 个 0：<b>101101000</b></li><li>模 2 除法，余数 <b>010</b></li><li>码字 <b>101101010</b></li></ol>`,"和上一题步骤一样，只换了除数。"]];
+const CLS=`192.168.10.50|C
+172.16.80.130|B
+210.5.8.156|C
+10.0.0.1|A
+191.20.3.4|B
+223.1.1.1|C
+128.6.7.8|B
+224.0.0.5|D
+126.8.8.8|A
+150.20.6.77|B`;
+const RNG={A:"1～126 是 A 类",B:"128～191 是 B 类",C:"192～223 是 C 类",D:"224～239 是 D 类（组播）"};
+const NOTE=`<h2>五层：单位、设备、协议</h2><table><tr><th>层</th><th>单位</th><th>设备</th><th>协议</th></tr><tr><td>应用层</td><td>报文</td><td></td><td>HTTP、SMTP、FTP、DNS</td></tr><tr><td>运输层</td><td>报文段</td><td></td><td>TCP、UDP</td></tr><tr><td>网络层</td><td>分组</td><td>路由器</td><td>IP、ARP、ICMP</td></tr><tr><td>数据链路层</td><td>帧</td><td>交换机</td><td>PPP、CSMA/CD</td></tr><tr><td>物理层</td><td>比特</td><td>集线器</td><td></td></tr></table>
+<h2>端口号</h2><p>FTP <b>21</b>　SMTP <b>25</b>　HTTP <b>80</b>　HTTPS <b>443</b></p>
+<h2>长度</h2><p>IPv4 <b>32 位</b>　MAC <b>48 位</b>　IPv6 <b>128 位</b></p>
+<h2>IP 分类，看第一段</h2><table><tr><td>A 类</td><td><b>1～126</b></td></tr><tr><td>B 类</td><td><b>128～191</b></td></tr><tr><td>C 类</td><td><b>192～223</b></td></tr><tr><td>D 类</td><td>224～239，组播</td></tr></table><p>127 开头是环回地址。</p>
+<h2>掩码最后一段</h2><table><tr><th>掩码</th><th>二进制</th><th>主机位</th><th>可用主机</th></tr><tr><td>128</td><td>1000 0000</td><td>7</td><td>126</td></tr><tr><td>192</td><td>1100 0000</td><td>6</td><td>62</td></tr><tr><td>224</td><td>1110 0000</td><td>5</td><td>30</td></tr><tr><td>240</td><td>1111 0000</td><td>4</td><td>14</td></tr><tr><td>248</td><td>1111 1000</td><td>3</td><td>6</td></tr></table>
+<h2>容易混的</h2><table><tr><td>DNS</td><td>域名 → IP</td></tr><tr><td>ARP</td><td>IP → MAC</td></tr><tr><td>DHCP</td><td>自动分配 IP</td></tr><tr><td>RIP</td><td>距离向量，数跳数</td></tr><tr><td>OSPF</td><td>链路状态</td></tr><tr><td>BGP</td><td>路径向量</td></tr><tr><td>CSMA/CD</td><td>有线，冲突检测</td></tr><tr><td>CSMA/CA</td><td>无线，碰撞避免</td></tr><tr><td>PPP</td><td>面向字节，字节填充</td></tr><tr><td>HDLC</td><td>面向比特，零比特填充</td></tr><tr><td>流量控制</td><td>照顾接收方，滑动窗口</td></tr><tr><td>拥塞控制</td><td>照顾整个网络，慢开始、拥塞避免、快重传、快恢复</td></tr></table>`;
+const $=s=>document.querySelector(s),sp=s=>s.split("\n").map(x=>x.split("|"));
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let done={};try{done=JSON.parse(get("net-done","{}"))}catch(e){}
+let film=get("net-film","")=="1",only=false,cur="w";
+const tabs=[["w","先看"],["n","速记"],["c","选择"],["j","判断"],["f","填空"],["s","简答"],["k","计算"]];
+const head={w:["先看这些","IP 类别、分组交换、B 类网络数最容易丢分"],n:["速记","睡前看一遍，考前再看一遍"],c:["选择题 39 道","遮住答案后，点选项看对错"],j:["判断题 18 道","看到“必须”“既能也能”要多想一下"],f:["填空题 20 道","先在心里说出答案，再点开"],s:["简答题 8 道","彩色的是关键词，一定要写上"],k:["计算题 6 道","写公式、写过程，最后验算"]};
+const card=(id,q,body,o)=>only&&done[id]?"":`<section class="card${done[id]?" done":""}" data-id="${id}"><div class="q">${q}</div>${o||""}<div class="ans">${body}</div><div class="foot"><button class="peek">${o?"直接看答案":"想好了，看答案"}</button><button class="mark">${done[id]?"✓ 记住了":"□ 记住了"}</button></div></section>`;
+const tip=t=>`<p class="tip">${t}</p>`;
+const opts=(a,r,two)=>`<div class="opts${two?" two":""}">${a.map(x=>`<button class="opt${film?"":x[0]==r?" right":""}" data-ok="${x[0]==r?1:0}">${x[1]}</button>`).join("")}</div>`;
+const L={c:sp(CH).map((x,i)=>["c"+i,()=>card("c"+i,`${i+1}. ${x[0]}（　）`,tip(x[6]),opts(["A","B","C","D"].map((l,k)=>[l,`${l}. ${x[k+1]}`]),x[5]))]),
+j:sp(JD).map((x,i)=>["j"+i,()=>card("j"+i,`${i+1}. ${x[0]}`,tip(x[2]),opts([["对","对"],["错","错"]],x[1],1))]),
+f:sp(FL).map((x,i)=>["f"+i,()=>card("f"+i,`${i+1}. ${x[0]}`,`<p><b>${x[1]}</b></p>${tip(x[2])}`)]),
+s:SA.map((x,i)=>["s"+i,()=>card("s"+i,`${i+1}. ${x[0]}`,x[1]+tip(x[2]))]),
+k:CAL.map((x,i)=>["k"+i,()=>card("k"+i,`${i+1}. ${x[0]}`,x[1]+tip(x[2]))]),
+w:sp(CLS).map((x,i)=>["w"+i,()=>card("w"+i,`${x[0]} 是哪一类？`,tip(RNG[x[1]]),opts(["A","B","C","D"].map(l=>[l,l]),x[1],1))]),n:[]};
+const W1=`<h2>一、判断 IP 类别</h2><table><tr><td>A 类</td><td><b>1～126</b></td></tr><tr><td>B 类</td><td><b>128～191</b></td></tr><tr><td>C 类</td><td><b>192～223</b></td></tr></table><p>只看第一段。<b>B 类到 191 为止，192 就是 C 类</b>，210 也是 C 类。</p>`;
+const W2=()=>`<h2>二、分组交换</h2>`+L.s[1][1]()+L.s[6][1]()+`<h2>三、B 类网络数</h2>`+L.f[9][1]();
+function count(){const a=L[cur];$("#left").textContent=a.length?`记住 ${a.filter(x=>done[x[0]]).length}/${a.length}`:""}
+function render(top){document.body.classList.toggle("film",film);
+ const sx=$("#tabs").scrollLeft;$("#tabs").innerHTML=tabs.map(t=>`<button class="tab" data-t="${t[0]}" aria-pressed="${t[0]==cur}">${t[1]}</button>`).join("");$("#tabs").scrollLeft=sx;
+ $("#film").setAttribute("aria-pressed",film);$("#only").setAttribute("aria-pressed",only);
+ let h=L[cur].map(x=>x[1]()).join("");
+ if(cur=="w")h=W1+h+W2();else if(cur=="n")h=NOTE;else if(!h)h=`<p class="empty">这一页都记住啦</p>`;
+ $("#main").innerHTML=`<h1>${head[cur][0]}</h1><p class="lead">${head[cur][1]}</p>${h}<p class="lead" style="border:0;margin-top:24px">答案是整理的参考答案，不是标准答案</p>`;
+ count();if(top)scrollTo(0,0)}
+function mark(id,v){if(v)done[id]=1;else delete done[id];put("net-done",JSON.stringify(done));
+ document.querySelectorAll(`[data-id="${id}"]`).forEach(c=>{c.classList.toggle("done",!!v);c.querySelector(".mark").textContent=v?"✓ 记住了":"□ 记住了"});count()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=b.closest(".card");
+ if(b.dataset.t){cur=b.dataset.t;render(1);b.isConnected||$(`[data-t=${cur}]`).scrollIntoView({inline:"center",block:"nearest"})}
+ else if(b.id=="film"){film=!film;put("net-film",film?"1":"");render()}
+ else if(b.id=="only"){only=!only;render(1)}
+ else if(b.id=="theme"){const r=document.documentElement,d=r.dataset.theme=="dark";if(d)delete r.dataset.theme;else r.dataset.theme="dark";put("net-theme",d?"light":"dark")}
+ else if(b.classList.contains("mark"))mark(c.dataset.id,!done[c.dataset.id]);
+ else if(b.classList.contains("peek")){c.classList.add("open");c.querySelectorAll('[data-ok="1"]').forEach(x=>x.classList.add("right"))}
+ else if(b.classList.contains("opt")&&film&&!c.classList.contains("open")){const ok=b.dataset.ok=="1";if(!ok)b.classList.add("wrong");c.querySelector('[data-ok="1"]').classList.add("right");c.classList.add("open");mark(c.dataset.id,ok)}
+});
+render();
+</script>
+</body>
+</html>

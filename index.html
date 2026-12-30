@@ -50,8 +50,19 @@ pre{margin:8px 0;padding:10px;background:var(--hl);font:15px/1.6 Consolas,Menlo,
 .warn{background:var(--warnbg);color:var(--warn);padding:8px 12px;font-size:15.5px;margin:8px 0}
 .empty{text-align:center;color:var(--ans);padding:50px 0;font-size:20px}
 @media(min-width:760px){main{padding:26px 48px 90px;margin-top:16px}}
+.tab{padding:6px 5px;font-size:15.5px}#tabs{gap:1px}
+.exam{font-family:"SimSun","Songti SC","Noto Serif SC",serif;line-height:1.75}
+.exam h2{font-size:18px;margin:24px 0 4px}
+.xq{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 0;min-height:44px;line-height:inherit}
+.xq .o{display:block;padding-left:2.4em}
+.xq .f{display:none;font-weight:700}.show>.xq .f{display:inline}.show>.xq .e{display:none}
+.xa{display:none;margin:0 0 10px;padding:6px 10px;border:1px solid var(--rule);font-size:16px}.show>.xa{display:block}
+.exam b{color:inherit}.exam pre{background:none;border:1px dashed var(--line)}
+.bar{display:flex;gap:8px;margin:0 0 6px}.bar .tool{flex:1}
+.scan{display:block;width:100%;height:auto;background:#fff;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.in.x #film,.in.x #only{display:none}
 </style>
-<script>try{var t=localStorage.getItem("net-theme"),h=new Date().getHours();if(t?t=="dark":(h>=20||h<7||matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{if(localStorage.getItem("net-theme2")=="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 </head>
 <body>
 <header><div class="in"><nav class="row" id="tabs" aria-label="复习内容"></nav>
@@ -175,9 +186,9 @@ const NOTE=`<h2>五层：单位、设备、协议</h2><table><tr><th>层</th><th
 const $=s=>document.querySelector(s),sp=s=>s.split("\n").map(x=>x.split("|"));
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let done={};try{done=JSON.parse(get("net-done","{}"))}catch(e){}
-let film=get("net-film","")=="1",only=false,cur="w";
-const tabs=[["w","先看"],["n","速记"],["c","选择"],["j","判断"],["f","填空"],["s","简答"],["k","计算"]];
-const head={w:["先看这些","IP 类别、分组交换、B 类网络数最容易丢分"],n:["速记","睡前看一遍，考前再看一遍"],c:["选择题 39 道","遮住答案后，点选项看对错"],j:["判断题 18 道","看到“必须”“既能也能”要多想一下"],f:["填空题 20 道","先在心里说出答案，再点开"],s:["简答题 8 道","彩色的是关键词，一定要写上"],k:["计算题 6 道","写公式、写过程，最后验算"]};
+let film=get("net-film","")=="1",only=false,cur="p",pic=false;
+const tabs=[["p","试卷"],["w","先看"],["n","速记"],["c","选择"],["j","判断"],["f","填空"],["s","简答"],["k","计算"]];
+const head={p:["计算机网络","点题目看答案，再点一下收起"],w:["先看这些","IP 类别、分组交换、B 类网络数最容易丢分"],n:["速记","睡前看一遍，考前再看一遍"],c:["选择题 39 道","遮住答案后，点选项看对错"],j:["判断题 18 道","看到“必须”“既能也能”要多想一下"],f:["填空题 20 道","先在心里说出答案，再点开"],s:["简答题 8 道","彩色的是关键词，一定要写上"],k:["计算题 6 道","写公式、写过程，最后验算"]};
 const card=(id,q,body,o)=>only&&done[id]?"":`<section class="card${done[id]?" done":""}" data-id="${id}"><div class="q">${q}</div>${o||""}<div class="ans">${body}</div><div class="foot"><button class="peek">${o?"直接看答案":"想好了，看答案"}</button><button class="mark">${done[id]?"✓ 记住了":"□ 记住了"}</button></div></section>`;
 const tip=t=>`<p class="tip">${t}</p>`;
 const opts=(a,r,two)=>`<div class="opts${two?" two":""}">${a.map(x=>`<button class="opt${film?"":x[0]==r?" right":""}" data-ok="${x[0]==r?1:0}">${x[1]}</button>`).join("")}</div>`;
@@ -186,24 +197,43 @@ j:sp(JD).map((x,i)=>["j"+i,()=>card("j"+i,`${i+1}. ${x[0]}`,tip(x[2]),opts([["�
 f:sp(FL).map((x,i)=>["f"+i,()=>card("f"+i,`${i+1}. ${x[0]}`,`<p><b>${x[1]}</b></p>${tip(x[2])}`)]),
 s:SA.map((x,i)=>["s"+i,()=>card("s"+i,`${i+1}. ${x[0]}`,x[1]+tip(x[2]))]),
 k:CAL.map((x,i)=>["k"+i,()=>card("k"+i,`${i+1}. ${x[0]}`,x[1]+tip(x[2]))]),
-w:sp(CLS).map((x,i)=>["w"+i,()=>card("w"+i,`${x[0]} 是哪一类？`,tip(RNG[x[1]]),opts(["A","B","C","D"].map(l=>[l,l]),x[1],1))]),n:[]};
+p:[],w:sp(CLS).map((x,i)=>["w"+i,()=>card("w"+i,`${x[0]} 是哪一类？`,tip(RNG[x[1]]),opts(["A","B","C","D"].map(l=>[l,l]),x[1],1))]),n:[]};
 const W1=`<h2>一、判断 IP 类别</h2><table><tr><td>A 类</td><td><b>1～126</b></td></tr><tr><td>B 类</td><td><b>128～191</b></td></tr><tr><td>C 类</td><td><b>192～223</b></td></tr></table><p>只看第一段。<b>B 类到 191 为止，192 就是 C 类</b>，210 也是 C 类。</p>`;
 const W2=()=>`<h2>二、分组交换</h2>`+L.s[1][1]()+L.s[6][1]()+`<h2>三、B 类网络数</h2>`+L.f[9][1]();
+const SZ=["width=1468 height=3107", "width=1468 height=2758", "width=1468 height=2772", "width=1468 height=3010", "width=1468 height=2975", "width=1468 height=3264", "width=1468 height=2813", "width=1468 height=2229"];
+const LS=["要发送的数据为 101100，采用 CRC 的生成多项式为 G(x)=x³+1。试求应添加在数据后面的余数（校验码），并写出最终发送的码字。",
+"要发送的数据为 101101，采用 CRC 的生成多项式为 G(x)=x³+x²+1。试求应添加在数据后面的余数（校验码），并写出最终发送的码字。",
+"已知某主机的 IP 地址为 172.16.80.130，子网掩码为 255.255.255.192。请计算：（1）该 IP 地址属于哪一类？（2）该网络的网络地址；（3）该网络的广播地址；（4）该网络最多可容纳多少台主机？",
+"发送一段长度为 2000 bit 的数据，信道发送速率为 400 bit/s，信号在信道上的传播时延为 2.5 s。请计算：（1）发送时延；（2）总时延；（3）说明发送时延与传播时延的区别。",
+"已知某主机的 IP 地址为 192.168.10.50，子网掩码为 255.255.255.224。请计算：（1）该 IP 地址属于哪一类？（2）该网络的网络地址；（3）该网络的广播地址；（4）该网络最多可容纳多少台主机？",
+"发送一段长度为 1500 bit 的数据，信道发送速率为 500 bit/s，信号在信道上的传播时延为 3 s。请计算：（1）发送时延；（2）总时延；（3）说明发送时延与传播时延的区别。"],LK=[4,5,0,2,1,3];
+const xq=(q,a)=>`<div class="x1"><button class="xq" aria-expanded="false">${q}</button><div class="xa">${a}</div></div>`;
+const fill=(a,e)=>`<span class="e">${e}</span><span class="f">${a}</span>`;
+function exam(){const bar=`<div class="bar"><button class="tool" id="pic" aria-pressed="${pic}">${pic?"回到试卷":"看照片原图"}</button>${pic?"":`<button class="tool" id="all">显示全部答案</button>`}</div>`;
+ if(pic)return bar+[1,2,3,4,5,6,7,8].map(n=>`<img class="scan" loading="lazy" src="img/${n}.webp" alt="试卷照片第 ${n} 张，共 8 张" ${SZ[n-1]}>`).join("");
+ return bar+`<div class="exam"><h2>单选题</h2>`+sp(CH).map((x,i)=>xq(`${i+1}、${x[0]}（ ${fill(x[5],"")} ）`+["A","B","C","D"].map((l,k)=>`<span class="o">${l}、${x[k+1]}</span>`).join(""),x[6])).join("")
+ +`<h2>判断题</h2>`+sp(JD).map((x,i)=>xq(`${i+1}、${x[0]}${fill("（"+x[1]+"）","")}`,x[2])).join("")
+ +`<h2>填空题</h2>`+sp(FL).map((x,i)=>xq(`${i+1}、`+x[0].replace("（　）","("+fill("<u>"+x[1]+"</u>","______")+")"),x[2])).join("")
+ +`<h2>简答题</h2>`+SA.map((x,i)=>xq(`${i+1}、${x[0]}`,x[1]+"<p>"+x[2]+"</p>")).join("")
+ +`<h2>论述题</h2>`+LS.map((q,i)=>xq(`${i+1}、${q}`,CAL[LK[i]][1]+"<p>"+CAL[LK[i]][2]+"</p>")).join("")+`</div>`}
 function count(){const a=L[cur];$("#left").textContent=a.length?`记住 ${a.filter(x=>done[x[0]]).length}/${a.length}`:""}
 function render(top){document.body.classList.toggle("film",film);
  const sx=$("#tabs").scrollLeft;$("#tabs").innerHTML=tabs.map(t=>`<button class="tab" data-t="${t[0]}" aria-pressed="${t[0]==cur}">${t[1]}</button>`).join("");$("#tabs").scrollLeft=sx;
  $("#film").setAttribute("aria-pressed",film);$("#only").setAttribute("aria-pressed",only);
  let h=L[cur].map(x=>x[1]()).join("");
- if(cur=="w")h=W1+h+W2();else if(cur=="n")h=NOTE;else if(!h)h=`<p class="empty">这一页都记住啦</p>`;
+ $(".in").classList.toggle("x",cur=="p");if(cur=="p")h=exam();else if(cur=="w")h=W1+h+W2();else if(cur=="n")h=NOTE;else if(!h)h=`<p class="empty">这一页都记住啦</p>`;
  $("#main").innerHTML=`<h1>${head[cur][0]}</h1><p class="lead">${head[cur][1]}</p>${h}<p class="lead" style="border:0;margin-top:24px">答案是整理的参考答案，不是标准答案</p>`;
  count();if(top)scrollTo(0,0)}
 function mark(id,v){if(v)done[id]=1;else delete done[id];put("net-done",JSON.stringify(done));
  document.querySelectorAll(`[data-id="${id}"]`).forEach(c=>{c.classList.toggle("done",!!v);c.querySelector(".mark").textContent=v?"✓ 记住了":"□ 记住了"});count()}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=b.closest(".card");
  if(b.dataset.t){cur=b.dataset.t;render(1);b.isConnected||$(`[data-t=${cur}]`).scrollIntoView({inline:"center",block:"nearest"})}
+ else if(b.classList.contains("xq")){b.setAttribute("aria-expanded",b.parentNode.classList.toggle("show"))}
+ else if(b.id=="pic"){pic=!pic;render(1)}
+ else if(b.id=="all"){const on=b.getAttribute("aria-pressed")!="true";b.setAttribute("aria-pressed",on);b.textContent=on?"收起全部答案":"显示全部答案";document.querySelectorAll(".x1").forEach(x=>{x.classList.toggle("show",on);x.firstChild.setAttribute("aria-expanded",on)})}
  else if(b.id=="film"){film=!film;put("net-film",film?"1":"");render()}
  else if(b.id=="only"){only=!only;render(1)}
- else if(b.id=="theme"){const r=document.documentElement,d=r.dataset.theme=="dark";if(d)delete r.dataset.theme;else r.dataset.theme="dark";put("net-theme",d?"light":"dark")}
+ else if(b.id=="theme"){const r=document.documentElement,d=r.dataset.theme=="dark";if(d)delete r.dataset.theme;else r.dataset.theme="dark";put("net-theme2",d?"light":"dark")}
  else if(b.classList.contains("mark"))mark(c.dataset.id,!done[c.dataset.id]);
  else if(b.classList.contains("peek")){c.classList.add("open");c.querySelectorAll('[data-ok="1"]').forEach(x=>x.classList.add("right"))}
  else if(b.classList.contains("opt")&&film&&!c.classList.contains("open")){const ok=b.dataset.ok=="1";if(!ok)b.classList.add("wrong");c.querySelector('[data-ok="1"]').classList.add("right");c.classList.add("open");mark(c.dataset.id,ok)}
